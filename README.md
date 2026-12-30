@@ -121,8 +121,10 @@ gráfica requiere glibc 2.35 o posterior y la interfaz de línea de órdenes
 glibc 2.34 o posterior, además de las bibliotecas gráficas habituales de
 GTK 3/X11/Wayland/OpenGL. Es compatible con Ubuntu 22.04 o posterior, Debian 12
 o posterior y distribuciones con glibc equivalente o más reciente, como Arch o
-CachyOS. No se declara compatibilidad universal ni con Windows o macOS; en
-distribuciones más antiguas, compile desde el código fuente.
+CachyOS. Se ha comprobado el arranque de la interfaz gráfica y de la CLI en
+contenedores limpios de Ubuntu 22.04, Ubuntu 24.04 y Debian 12. No se declara
+compatibilidad universal ni con Windows o macOS; en distribuciones más antiguas,
+compile desde el código fuente.
 
 1. Descomprima el paquete y compruebe el manifiesto:
 
@@ -147,13 +149,14 @@ done
 3. Dependencias en tiempo de ejecución (paquetes habituales):
 
 - **Arch/CachyOS**: `gtk3` (la interfaz usa GTK 3 solo para el selector de
-  carpetas), `libxkbcommon`, `wayland`, `libx11`, `libxcursor`, `libxi`,
-  `libxrandr`, `mesa`, `fontconfig`, `freetype2`, `glib2`, `pango`, `cairo`,
-  `dbus`.
-- **Debian/Ubuntu**: `libgtk-3-0`, `libxkbcommon0`, `libwayland-client0`,
-  `libwayland-egl1`, `libx11-6`, `libxcursor1`, `libxi6`, `libxrandr2`,
-  `libgl1`, `libegl1`, `libfontconfig1`, `libfreetype6`, `libglib2.0-0`,
-  `libpango-1.0-0`, `libcairo2`, `libdbus-1-3`.
+  carpetas), `libxkbcommon`, `libxkbcommon-x11`, `wayland`, `libx11`,
+  `libxcursor`, `libxi`, `libxrandr`, `mesa`, `fontconfig`, `freetype2`, `glib2`,
+  `pango`, `cairo`, `dbus`.
+- **Debian/Ubuntu**: `libgtk-3-0`, `libxkbcommon0`, `libxkbcommon-x11-0`,
+  `libwayland-client0`, `libwayland-cursor0`, `libwayland-egl1`, `libx11-6`,
+  `libxcursor1`, `libxi6`, `libxrandr2`, `libgl1`, `libegl1`,
+  `libfontconfig1`, `libfreetype6`, `libglib2.0-0`, `libpango-1.0-0`,
+  `libcairo2`, `libdbus-1-3`.
 
 El binario `discarium-cli` solo depende de la biblioteca C y de `libgcc_s`.
 Para el acceso a la unidad óptica, el usuario debe pertenecer al grupo con

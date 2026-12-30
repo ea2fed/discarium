@@ -45,7 +45,7 @@ done
   sha256sum -c SHA256SUMS >/dev/null
 )
 
-TAR_MTIME=${SOURCE_DATE_EPOCH:-1798675200} # 2026-12-30T00:00:00Z
+TAR_MTIME=${SOURCE_DATE_EPOCH:-1798588800} # 2026-12-30T00:00:00Z
 tar --sort=name --mtime="@${TAR_MTIME}" --owner=0 --group=0 --numeric-owner \
   -C "$OUT_DIR" -cf - "$NAME" | gzip -9n > "$TARBALL"
 (cd "$OUT_DIR" && sha256sum "$NAME.tar.gz" > "$NAME.tar.gz.sha256")

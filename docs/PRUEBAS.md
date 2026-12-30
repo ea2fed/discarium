@@ -265,6 +265,14 @@ durante la validación se eliminaron del equipo el 30/12/2026.
   desglose de ilegibles (comprobados individualmente frente a marcados por
   bloques). La cancelación se movió a una barra inferior fija.
 - **Paquete y CI**: `packaging/build-package.sh` construye el paquete desde
-  Ubuntu 22.04 LTS; los flujos de GitHub Actions comprueban formato, Clippy,
-  pruebas y compilación, y publican el paquete en cada etiqueta `v*`.
+  Ubuntu 22.04 LTS (mismo procedimiento en local y en GitHub Actions, con
+  resultado byte a byte idéntico al repetirlo); los flujos de GitHub Actions
+  comprueban formato, Clippy, pruebas y compilación, y publican el paquete en
+  cada etiqueta `v*`.
+- **Contenedores limpios**: el paquete se descomprimió y verificó
+  (`sha256sum -c SHA256SUMS`) en Ubuntu 22.04, Ubuntu 24.04 y Debian 12; la CLI
+  mostró versión y ayudas, y la interfaz gráfica arrancó y permaneció abierta
+  en Xvfb con renderizado por software hasta el límite de tiempo. La prueba
+  destapó que `libxkbcommon-x11` faltaba en la lista inicial de dependencias
+  de ejecución; quedó añadida a la documentación y a `LEEME.txt`.
 - **Regresiones históricas**: repetidas tras los cambios (4/4 correctas).
