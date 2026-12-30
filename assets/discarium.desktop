@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Discarium
+Comment=Preservación digital de soportes ópticos
+Comment[en]=Digital preservation of optical media
+Exec=discarium
+Icon=discarium
+Terminal=false
+Categories=Utility;Archiving;
+Keywords=preservación;óptico;CD;DVD;ISO;BIN;CUE;SHA-256;
+StartupWMClass=discarium

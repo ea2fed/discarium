@@ -1,0 +1,77 @@
+name: Error en la aplicación
+description: Informar de un fallo reproducible de Discarium (lectura, interfaz, expediente o verificación)
+title: "[Error] "
+labels: ["error"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por informar del problema. No adjunte contenido protegido ni
+        datos personales del disco; basta con el mapa de sectores y los mensajes
+        de error.
+  - type: input
+    id: version
+    attributes:
+      label: Versión de Discarium
+      description: Salida de `discarium-cli --help` (primera línea) o versión indicada en la interfaz.
+      placeholder: "Discarium CLI 0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: sistema
+    attributes:
+      label: Sistema
+      description: Distribución y versión de GNU/Linux, versión del núcleo y escritorio (X11 o Wayland).
+      placeholder: "CachyOS, núcleo 6.x, KDE Plasma 6 / Wayland"
+    validations:
+      required: true
+  - type: input
+    id: lector
+    attributes:
+      label: Lector
+      description: Modelo y conexión (USB, SATA). No incluya el número de serie.
+      placeholder: "TSSTcorp CDDVDW SE-208GB por USB"
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área afectada
+      options:
+        - Detección del lector o del medio
+        - Lectura o sectores con error
+        - Expediente generado (BIN, ISO, CUE, TOC, CSV, metadatos)
+        - Verificación (`verify`)
+        - Interfaz gráfica
+        - Línea de órdenes
+        - Otro
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducirlo
+      description: Indique la orden o los clics y lo que ocurre.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Resultado esperado y resultado obtenido
+    validations:
+      required: true
+  - type: textarea
+    id: registro
+    attributes:
+      label: Mensajes de error o registro
+      description: Salida de `discarium-cli`, mensajes de la interfaz o `journalctl -k` relativos al lector. No incluya rutas personales ni datos del disco.
+      render: text
+  - type: checkboxes
+    id: privacidad
+    attributes:
+      label: Privacidad
+      options:
+        - label: No incluyo contenido protegido, fotografías personales, números de serie ni rutas privadas.
+          required: true

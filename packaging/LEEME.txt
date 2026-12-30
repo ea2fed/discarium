@@ -1,0 +1,114 @@
+Discarium @VERSION@ — paquete para GNU/Linux x86-64
+==================================================
+
+Preservación digital local de soportes ópticos originales (CD-ROM y DVD-ROM).
+Aplicación de código abierto en Rust, licencia GPL-3.0-only, funcionamiento
+completamente local y sin telemetría.
+
+Contenido del paquete
+---------------------
+
+  discarium                 Aplicación gráfica (egui/eframe)
+  discarium-cli             Interfaz de línea de órdenes
+  LICENSE                   Texto oficial de la GNU General Public License v3
+  LEEME.txt                 Este archivo
+  SHA256SUMS                Sumas SHA-256 de todos los archivos del paquete
+  share/applications/discarium.desktop
+  share/icons/hicolor/16x16/apps/discarium.png
+  share/icons/hicolor/32x32/apps/discarium.png
+  share/icons/hicolor/48x48/apps/discarium.png
+  share/icons/hicolor/64x64/apps/discarium.png
+  share/icons/hicolor/128x128/apps/discarium.png
+  share/icons/hicolor/256x256/apps/discarium.png
+  share/icons/hicolor/512x512/apps/discarium.png
+
+Requisitos
+----------
+
+- Plataforma: GNU/Linux x86-64, sin AVX2 ni extensiones modernas.
+- Biblioteca C: el paquete se compila en Ubuntu 22.04 LTS. La aplicación
+  gráfica requiere glibc 2.35 o posterior y la interfaz de línea de órdenes
+  glibc 2.34 o posterior. Funciona en Ubuntu 22.04 o posterior, Debian 12 o
+  posterior y distribuciones con glibc equivalente o más reciente (Arch,
+  CachyOS, Fedora). No es universal para distribuciones con una glibc más
+  antigua; en ese caso, compile desde el código fuente.
+- Dependencias de la interfaz (paquetes de runtime habituales):
+  * Arch/CachyOS: gtk3, libxkbcommon, wayland, libx11, libxcursor, libxi,
+    libxrandr, mesa, fontconfig, freetype2, glib2, pango, cairo, dbus.
+  * Debian/Ubuntu (nombres equivalentes): libgtk-3-0, libxkbcommon0,
+    libwayland-client0, libwayland-egl1, libx11-6, libxcursor1, libxi6,
+    libxrandr2, libgl1, libegl1, libfontconfig1, libfreetype6, libglib2.0-0,
+    libpango-1.0-0, libcairo2, libdbus-1-3.
+- La CLI solo depende de libc y libgcc_s.
+- Acceso a la unidad óptica: el usuario debe tener permiso de lectura sobre
+  /dev/sr* (normalmente grupo cdrom u optical). No requiere root.
+
+Verificación de integridad
+--------------------------
+
+  sha256sum -c SHA256SUMS
+
+Instalación en el perfil del usuario
+------------------------------------
+
+  install -Dm755 discarium ~/.local/bin/discarium
+  install -Dm755 discarium-cli ~/.local/bin/discarium-cli
+  install -Dm644 LICENSE ~/.local/share/doc/discarium/LICENSE
+  install -Dm644 share/applications/discarium.desktop \
+    ~/.local/share/applications/discarium.desktop
+  for s in 16 32 48 64 128 256 512; do
+    install -Dm644 "share/icons/hicolor/${s}x${s}/apps/discarium.png" \
+      "$HOME/.local/share/icons/hicolor/${s}x${s}/apps/discarium.png"
+  done
+
+Asegúrese de que ~/.local/bin está en el PATH. Si la integración de
+escritorio no se actualiza, cierre la sesión o ejecute `kbuildsycoca6`
+(KDE Plasma) / `update-desktop-database`.
+
+Uso rápido
+----------
+
+1. Ejecute `discarium`, elija la unidad óptica y la carpeta de destino.
+2. Pulse «Iniciar digitalización». Se crea una carpeta nueva por disco, sin
+   sobrescribir nada. La barra inferior mantiene «Cancelar» accesible durante
+   la lectura y conserva un resultado parcial identificado como tal.
+3. Verifique el expediente con: `discarium-cli verify RUTA/DEL/DISCO`
+
+Línea de órdenes:
+
+  discarium-cli list
+  discarium-cli probe --device /dev/sr0
+  discarium-cli image --device /dev/sr0 --out ~/Discarium
+  discarium-cli verify ~/Discarium/ETIQUETA
+  discarium-cli fixture --out /tmp/demo.bin --sectors 2500 --label "DEMO PRUEBA"
+
+Códigos de salida de `image`: 0 completada, 2 parcial con errores, 3 cancelada,
+4 error de preservación, 5 formato no soportado.
+
+Limitaciones conocidas de la versión 0.1.0
+------------------------------------------
+
+- DVD-ROM físico, CD-ROM prensados sin errores y otros lectores no se han
+  validado físicamente; esas rutas están probadas mediante simulación.
+- No se leen audio CD-DA, modo mixto, multisesión, CD-ROM Mode 2 / CD-XA,
+  Blu-ray ni HD DVD; un número de sesiones desconocido se rechaza.
+- Solo se comprueba EDC (no ECC) en CD Mode 1.
+- Los perfiles de protección (anillo FX, SafeDisc) son clasificaciones
+  probables, no identificaciones definitivas.
+- Los sectores que no pueden leerse no se recuperan: el resultado queda como
+  preservación parcial con errores documentados y relleno sintético a cero.
+- Las imágenes no garantizan el funcionamiento de juegos ni sustituyen
+  mecanismos originales de autenticación; Discarium no modifica ejecutables.
+- Plataforma inicial GNU/Linux x86-64; sin versiones para Windows ni macOS.
+
+Licencia
+--------
+
+GPL-3.0-only. Véase LICENSE (texto oficial de la GNU General Public License,
+versión 3, sin modificaciones). Los recursos de identidad gráfica forman parte
+del proyecto bajo la misma licencia; la tipografía Noto Sans se usó conforme a
+la SIL Open Font License 1.1, convertida a contornos.
+
+Más documentación: repositorio del proyecto https://github.com/ea2fed/discarium
+(README.md y docs/). Para informar de errores o de experiencias con lectores y
+formatos: https://github.com/ea2fed/discarium/issues

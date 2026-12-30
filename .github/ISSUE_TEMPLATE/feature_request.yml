@@ -1,0 +1,33 @@
+name: Propuesta de mejora
+description: Proponer una mejora concreta para Discarium
+title: "[Mejora] "
+labels: ["mejora"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué problema o necesidad resuelve
+      description: Describa la situación actual y por qué resulta incómoda o insuficiente.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Propuesta
+      description: Comportamiento deseado, con el nivel de detalle que considere.
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas consideradas
+      description: Otras soluciones o herramientas que haya probado.
+  - type: checkboxes
+    id: alcance
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: La propuesta no consiste en eludir protecciones ni modificar ejecutables.
+          required: true
+        - label: No incluyo datos personales, contenido protegido ni rutas privadas.
+          required: true

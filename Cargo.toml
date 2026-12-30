@@ -1,0 +1,37 @@
+[package]
+name = "discarium"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "GPL-3.0-only"
+description = "Preservación digital local de soportes ópticos originales (CD-ROM y DVD-ROM)"
+repository = "https://github.com/ea2fed/discarium"
+authors = ["EA2FED"]
+default-run = "discarium"
+
+[lib]
+name = "discarium"
+path = "src/lib.rs"
+
+[[bin]]
+name = "discarium"
+path = "src/main.rs"
+
+[[bin]]
+name = "discarium-cli"
+path = "src/bin/discarium-cli.rs"
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["glow", "x11", "wayland", "default_fonts"] }
+rfd = { version = "0.18", default-features = false, features = ["gtk3"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+libc = "0.2"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+# Sin target-cpu=native: se compila para x86-64 base y no exige AVX2.
+[profile.release]
+opt-level = 2
+lto = "thin"
+strip = true

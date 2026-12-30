@@ -1,0 +1,38 @@
+# Binarios y artefactos de compilación
+/target/
+/dist/
+
+# Imágenes de disco, volcados y carpetas de preservación (nunca al repositorio)
+*.iso
+*.bin
+*.cue
+*.toc
+*.img
+*.mds
+*.mdf
+*.ccd
+*.log
+*.dat
+/Discarium/
+/preservaciones/
+/capturas_locales/
+
+# Informes locales (no forman parte del repositorio)
+/INFORME_*.md
+
+# Registros y archivos temporales
+*.tmp
+*.swp
+*~
+.DS_Store
+
+# Configuración local de herramientas
+.idea/
+.vscode/
+*.iml
+/.cargo/
+
+# Secretos (no deben existir en el repositorio)
+.env
+*.pem
+*.key

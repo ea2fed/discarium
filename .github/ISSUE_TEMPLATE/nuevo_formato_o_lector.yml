@@ -1,0 +1,68 @@
+name: Nuevo formato o lector
+description: Compartir experiencias con otros formatos ópticos, modelos de lector o firmware
+title: "[Lector o formato] "
+labels: ["lector", "formato"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Esta plantilla sirve para reunir experiencias que ayuden a ampliar la
+        compatibilidad de Discarium. No es necesario que el disco sea compatible
+        con la versión 0.1.0: también es útil saber qué ocurre con formatos no
+        soportados. No adjunte el contenido del disco ni datos personales.
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo de aportación
+      options:
+        - Modelo de lector (CD/DVD interno o USB)
+        - DVD-ROM de datos
+        - CD-ROM Mode 2 / CD-XA o modo mixto
+        - Disco multisesión
+        - Disco prensado sin errores
+        - Otro formato o anomalía
+    validations:
+      required: true
+  - type: input
+    id: lector
+    attributes:
+      label: Lector
+      description: Modelo y conexión. No incluya el número de serie.
+      placeholder: "TSSTcorp CDDVDW SE-208GB por USB"
+    validations:
+      required: true
+  - type: input
+    id: sistema
+    attributes:
+      label: Sistema
+      description: Distribución de GNU/Linux y versión del núcleo.
+    validations:
+      required: true
+  - type: textarea
+    id: medio
+    attributes:
+      label: Datos del medio
+      description: Tipo de soporte (prenado, CD-R, DVD-ROM), número de sectores, pistas, sesiones, modo de sector y etiqueta solo si no es personal.
+      placeholder: "DVD-ROM de datos, 2.295.104 sectores, 1 pista, 1 sesión..."
+    validations:
+      required: true
+  - type: textarea
+    id: observado
+    attributes:
+      label: Qué hace Discarium con ese lector o medio
+      description: Salida de `discarium-cli list` y `discarium-cli probe --device /dev/srX`, o comportamiento de la interfaz.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: otros
+    attributes:
+      label: Qué hacen otras herramientas o sistemas
+      description: Si lo ha comprobado, indique qué hacen `cd-info`, `iso-info`, el lector en otro sistema, etc.
+  - type: checkboxes
+    id: privacidad
+    attributes:
+      label: Privacidad
+      options:
+        - label: No incluyo contenido protegido, fotografías personales, números de serie ni rutas privadas.
+          required: true
