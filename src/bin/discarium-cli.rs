@@ -9,6 +9,8 @@
 //! Códigos de salida de `image`: 0 completada, 2 parcial con errores, 3 cancelada,
 //! 4 error de preservación, 5 formato no soportado, 1 error de uso o de E/S.
 
+use std::fs::OpenOptions;
+use std::io::Write;
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::atomic::AtomicBool;
@@ -395,7 +397,19 @@ fn main() -> ExitCode {
             ));
             spec.mode2 = args.mode2;
             let raw = discarium::backend::simulated::build_cd_image(&spec);
-            if let Err(e) = std::fs::write(&out, &raw) {
+            // `create_new` (O_CREAT|O_EXCL): nunca sobrescribe una imagen existente.
+            let mut file = match OpenOptions::new().write(true).create_new(true).open(&out) {
+                Ok(f) => f,
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                    eprintln!("error: ya existe un archivo en {}", out.display());
+                    return ExitCode::from(1);
+                }
+                Err(e) => {
+                    eprintln!("error creando {}: {e}", out.display());
+                    return ExitCode::from(1);
+                }
+            };
+            if let Err(e) = file.write_all(&raw) {
                 eprintln!("error escribiendo {}: {e}", out.display());
                 return ExitCode::from(1);
             }

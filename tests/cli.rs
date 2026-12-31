@@ -287,3 +287,22 @@ fn opciones_invalidas_dan_error_de_uso() {
     assert!(stdout.contains("Discarium CLI"));
     std::fs::remove_dir_all(&tmp).ok();
 }
+
+#[test]
+fn fixture_rechaza_una_imagen_existente() {
+    let tmp = temp_dir("fixture-existente");
+    let img = tmp.join("demo.bin");
+    std::fs::write(&img, b"contenido previo").unwrap();
+    let (code, _stdout, stderr) = run(&[
+        "fixture",
+        "--out",
+        img.to_str().unwrap(),
+        "--sectors",
+        "300",
+        "--label",
+        "PRUEBA",
+    ]);
+    assert_ne!(code, 0, "fixture no debe sobrescribir un archivo existente");
+    assert!(stderr.contains("ya existe"), "stderr: {stderr}");
+    assert_eq!(std::fs::read(&img).unwrap(), b"contenido previo");
+}

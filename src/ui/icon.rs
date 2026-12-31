@@ -1,10 +1,10 @@
-//! Icono original de Discarium (propuesta B): la letra D en contorno sobre una
-//! baldosa degradada azul, con el cubo de un disco óptico en su contador.
+//! Icono de Discarium: la letra D en contorno sobre una baldosa degradada
+//! azul, con el cubo de un disco óptico en su contador.
 //!
 //! Se dibuja de dos formas equivalentes: como vector en la cabecera de la
 //! interfaz (con el pintor de egui) y como mapa de bits RGBA para el icono de
-//! la ventana. Los SVG y PNG originales están en
-//! `assets/brand/propuesta-b/` (y los iconos de la aplicación en `assets/`).
+//! la ventana. Los SVG y PNG originales están en `assets/brand/` (y los
+//! iconos de la aplicación en `assets/`).
 //!
 //! Geometría sobre rejilla 512 × 512:
 //! - Baldosa: cuadrado de 512 con radio de esquina 112, degradado de #2563EB
@@ -247,7 +247,7 @@ pub fn window_icon_rgba(size: u32) -> Vec<u8> {
     }
     let n = ss * ss;
     let mut out = vec![0u8; (size * size * 4) as usize];
-    for (i, chunk) in acc.chunks_exact(4).enumerate() {
+    for (i, chunk) in acc.as_chunks::<4>().0.iter().enumerate() {
         let a = chunk[3];
         out[i * 4 + 3] = (a as f32 / n as f32).round() as u8;
         if a > 0 {

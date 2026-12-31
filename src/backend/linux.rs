@@ -946,9 +946,8 @@ impl LinuxSource {
                     Some(1) => {}
                     Some(2) => {
                         supported = false;
-                        unsupported_reason = Some(
-                            "CD-ROM Mode 2 / CD-XA no está soportado en la versión 0.1.0".into(),
-                        );
+                        unsupported_reason =
+                            Some("CD-ROM Mode 2 / CD-XA no está soportado en esta versión".into());
                         notes.push("El sector 16 tiene cabecera Mode 2".into());
                     }
                     other => {
@@ -984,11 +983,11 @@ impl LinuxSource {
         if matches!(kind, MediaKind::CdAudio) {
             supported = false;
             unsupported_reason =
-                Some("disco de audio (CD-DA): no está soportado en la versión 0.1.0".into());
+                Some("disco de audio (CD-DA): no está soportado en esta versión".into());
         } else if matches!(kind, MediaKind::MixedMode) {
             supported = false;
             unsupported_reason = Some(
-                "disco de modo mixto (datos + audio): no está soportado en la versión 0.1.0".into(),
+                "disco de modo mixto (datos + audio): no está soportado en esta versión".into(),
             );
         }
         if supported {
@@ -1007,7 +1006,7 @@ impl LinuxSource {
         {
             supported = false;
             unsupported_reason =
-                Some("Blu-ray y HD DVD no están soportados en la versión 0.1.0".into());
+                Some("Blu-ray y HD DVD no están soportados en esta versión".into());
         }
         if supported && matches!(kind, MediaKind::DvdRom) && block_size != LOGICAL_SECTOR as u32 {
             supported = false;
@@ -1062,10 +1061,10 @@ fn multisession_reason(sessions: Option<u8>) -> Option<String> {
     match sessions {
         Some(1) => None,
         Some(s) if s > 1 => Some(format!(
-            "disco multisesión ({s} sesiones): soporte no incluido en la versión 0.1.0"
+            "disco multisesión ({s} sesiones): soporte no incluido en esta versión"
         )),
         _ => Some(
-            "no se ha podido determinar el número de sesiones: no se puede descartar que el disco sea multisesión y no está soportado en la versión 0.1.0"
+            "no se ha podido determinar el número de sesiones: no se puede descartar que el disco sea multisesión y no está soportado en esta versión"
                 .into(),
         ),
     }
@@ -1318,7 +1317,7 @@ mod tests {
         assert_eq!(toc.sessions, Some(2));
         assert_eq!(
             multisession_reason(toc.sessions).as_deref(),
-            Some("disco multisesión (2 sesiones): soporte no incluido en la versión 0.1.0")
+            Some("disco multisesión (2 sesiones): soporte no incluido en esta versión")
         );
 
         // Tres sesiones: cabecera len 26 (0x001a), primera 1, última 3.

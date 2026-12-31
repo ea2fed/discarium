@@ -1,8 +1,8 @@
 [package]
 name = "discarium"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
-rust-version = "1.85"
+rust-version = "1.95"
 license = "GPL-3.0-only"
 description = "Preservación digital local de soportes ópticos originales (CD-ROM y DVD-ROM)"
 repository = "https://github.com/ea2fed/discarium"

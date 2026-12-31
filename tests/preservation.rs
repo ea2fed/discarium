@@ -1,7 +1,7 @@
 //! Pruebas de integración del motor de preservación sobre fuentes simuladas.
 //!
 //! Todas las imágenes son sintéticas y se generan en tiempo de ejecución: el
-//! repositorio no contiene ningún medio propietario.
+//! repositorio no contiene ningún disco real ni material de terceros.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};

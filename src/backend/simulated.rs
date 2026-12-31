@@ -276,7 +276,7 @@ impl SimulatedSource {
                 "tamaño de sector no admitido: {sector_size}"
             )));
         }
-        if raw.is_empty() || raw.len() % sector_size != 0 {
+        if raw.is_empty() || !raw.len().is_multiple_of(sector_size) {
             return Err(BackendError::InvalidSource(
                 "la imagen no es múltiplo exacto del tamaño de sector".into(),
             ));
@@ -413,7 +413,7 @@ fn build_media_info(raw: &[u8], sector_size: usize, total_sectors: u32) -> Media
             if mode == 2 {
                 supported = false;
                 unsupported_reason =
-                    Some("CD-ROM Mode 2 / CD-XA no está soportado en la versión 0.1.0".into());
+                    Some("CD-ROM Mode 2 / CD-XA no está soportado en esta versión".into());
                 notes.push("Los sectores tienen cabecera Mode 2".into());
             }
         } else {
@@ -508,7 +508,7 @@ impl SectorSource for SimulatedSource {
         }
         // Si algún sector del bloque es ilegible, el dispositivo devuelve el
         // error completo sin transferir datos (comportamiento observado en el
-        // lector TSSTcorp de los proyectos anteriores).
+        // lector TSSTcorp CDDVDW SE-208GB).
         if (lsn..lsn + u32::from(count))
             .any(|s| self.errors.get(&s) == Some(&InjectedError::Unreadable))
         {

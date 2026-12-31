@@ -769,7 +769,7 @@ pub fn render_report(meta: &Metadata) -> String {
                 ));
             }
             r.push_str(
-                "\nLa verificación EDC cubre los primeros 2064 bytes de cada sector. El ECC no está implementado en la versión 0.1.0, \
+                "\nLa verificación EDC cubre los primeros 2064 bytes de cada sector. El ECC no está implementado en esta versión, \
                  de modo que un byte de ECC alterado no se detectaría; la integridad del archivo generado se comprueba además por SHA-256.\n",
             );
             for c in &v.consistency {
@@ -882,7 +882,7 @@ mod tests {
 
     #[test]
     fn etiquetas_seguras() {
-        assert_eq!(sanitize_label(Some("Port Royale")), "PORT_ROYALE");
+        assert_eq!(sanitize_label(Some("Disco de prueba")), "DISCO_DE_PRUEBA");
         assert_eq!(sanitize_label(Some("España 2005")), "ESPANA_2005");
         assert_eq!(sanitize_label(Some("../../etc/passwd")), "ETC_PASSWD");
         assert_eq!(sanitize_label(Some("   ")), "DISCO");

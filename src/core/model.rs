@@ -121,7 +121,7 @@ pub struct MediaInfo {
     pub filesystem: Option<String>,
     pub volume_space_sectors: Option<u32>,
     pub iso: Option<IsoSummary>,
-    /// `true` si la versión 0.1.0 puede preservar este medio correctamente.
+    /// `true` si la aplicación puede preservar este medio correctamente.
     pub supported: bool,
     pub unsupported_reason: Option<String>,
     pub notes: Vec<String>,
@@ -476,7 +476,7 @@ mod tests {
 
     #[test]
     fn cobertura_antigua_sin_campo_de_bloque_se_lee() {
-        // metadata.json anteriores (v0.1.0 sin el campo) deben seguir cargando.
+        // metadatos anteriores sin el campo deben seguir cargando.
         let cov: CoverageStats = serde_json::from_str(
             r#"{"total":10,"recovered":8,"unreadable":2,"not_verifiable":0,"unexamined":0}"#,
         )

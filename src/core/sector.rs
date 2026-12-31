@@ -65,7 +65,8 @@ pub fn user_data(raw: &[u8]) -> Option<&[u8]> {
 /// Solo se extraen datos de usuario si la cabecera declara Mode 1; cualquier
 /// otro caso (sector con error, sin sincronismo o con modo desconocido) se
 /// convierte en ceros para no inventar contenido. Es el mismo criterio que la
-/// herramienta histórica `raw2iso.py` de los proyectos anteriores.
+/// Aplicación de escritorio: 2048 bytes de datos de usuario por sector Mode 1
+/// a partir del desplazamiento 16 de cada sector crudo.
 pub fn iso_user_block(raw: &[u8]) -> &[u8] {
     static ZEROS: [u8; LOGICAL_SECTOR] = [0u8; LOGICAL_SECTOR];
     if sector_mode(raw) == Some(1) {

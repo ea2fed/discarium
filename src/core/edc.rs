@@ -6,7 +6,7 @@
 //!
 //! Nota: el EDC no cubre los bytes de ECC (2076–2351). Un byte de ECC alterado
 //! no se detecta con este control; por eso la verificación ECC completa queda
-//! documentada como limitación de la versión 0.1.0.
+//! documentada como limitación de esta versión.
 
 use super::sector::{self, CD_RAW_SECTOR};
 
@@ -98,7 +98,7 @@ mod tests {
 
     #[test]
     fn edc_de_sector_conocido() {
-        // Verifica el algoritmo contra el resultado del verificador histórico edc_check.c.
+        // Verifica el algoritmo contra el resultado del verificador independiente.
         let mut sector = [0u8; CD_RAW_SECTOR];
         sector[..12].copy_from_slice(&sector::SYNC_PATTERN);
         sector[12] = 0x00;
@@ -106,7 +106,7 @@ mod tests {
         sector[14] = 0x00;
         sector[15] = 0x01;
         let edc = edc_compute(&sector[..2064]);
-        // Valor calculado de forma independiente con el verificador histórico edc_check.c.
+        // Valor calculado con un verificador independiente.
         assert_eq!(edc, 0x2B68_13C5);
 
         let raw = sector::build_mode1_sector(100, &[0x55; 2048]);

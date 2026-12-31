@@ -446,7 +446,7 @@ pub fn run_job(
     // Limitaciones detectadas.
     let mut limitations: Vec<String> = Vec::new();
     limitations.push(
-        "La versión 0.1.0 realiza una única pasada de lectura por sector; no se ha hecho una segunda lectura de contraste."
+        "Esta versión realiza una única pasada de lectura por sector; no se ha hecho una segunda lectura de contraste."
             .to_string(),
     );
     limitations.push("La reanudación de trabajos interrumpidos no está implementada.".to_string());

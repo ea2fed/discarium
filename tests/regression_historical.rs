@@ -1,4 +1,4 @@
-//! Pruebas de regresión contra las imágenes maestras históricas del laboratorio.
+//! Prueba de regresión opcional contra imágenes maestras locales.
 //!
 //! Están marcadas `#[ignore]` porque dependen de archivos que no se incluyen en
 //! el repositorio (imágenes de discos originales). Se ejecutan a mano, en modo
@@ -15,9 +15,8 @@
 //! cargo test --test regression_historical -- --ignored --nocapture
 //! ```
 //!
-//! La derivación de la ISO replica la del proyecto anterior (`raw2iso.py`):
-//! 2048 bytes de datos de usuario por sector (desplazamiento 16) para los
-//! sectores indicados.
+//! La derivación de la ISO extrae 2048 bytes de datos de usuario por sector
+//! (desplazamiento 16) de los sectores indicados.
 
 use std::fs::File;
 use std::io::{BufReader, Read};
@@ -144,7 +143,7 @@ fn maestra_historica_coincide_con_su_informe() {
         println!("ISO derivada: {iso_written} sectores, SHA-256 {hex}");
         assert_eq!(
             hex, expected_sha,
-            "la ISO derivada debe coincidir con la histórica"
+            "la ISO derivada debe coincidir con la de referencia"
         );
     }
 }
