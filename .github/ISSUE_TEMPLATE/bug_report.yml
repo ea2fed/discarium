@@ -1,12 +1,12 @@
 name: Error en la aplicación
-description: Informar de un fallo reproducible de Discarium (lectura, interfaz, expediente o verificación)
+description: Informa de un fallo reproducible de Discarium (lectura, interfaz, expediente o verificación)
 title: "[Error] "
 labels: ["error"]
 body:
   - type: markdown
     attributes:
       value: |
-        Gracias por informar del problema. No adjunte contenido protegido ni
+        Gracias por informar del problema. No adjuntes contenido protegido ni
         datos personales del disco; basta con el mapa de sectores y los mensajes
         de error.
   - type: input
@@ -14,7 +14,7 @@ body:
     attributes:
       label: Versión de Discarium
       description: Salida de `discarium-cli --help` (primera línea) o versión indicada en la interfaz.
-      placeholder: "Discarium CLI 0.1.0"
+      placeholder: "Discarium CLI 0.1.1"
     validations:
       required: true
   - type: input
@@ -22,14 +22,14 @@ body:
     attributes:
       label: Sistema
       description: Distribución y versión de GNU/Linux, versión del núcleo y escritorio (X11 o Wayland).
-      placeholder: "CachyOS, núcleo 6.x, KDE Plasma 6 / Wayland"
+      placeholder: "Ubuntu 24.04, núcleo 6.x, KDE Plasma 6 / Wayland"
     validations:
       required: true
   - type: input
     id: lector
     attributes:
       label: Lector
-      description: Modelo y conexión (USB, SATA). No incluya el número de serie.
+      description: Modelo y conexión (USB, SATA). No incluyas el número de serie.
       placeholder: "TSSTcorp CDDVDW SE-208GB por USB"
   - type: dropdown
     id: area
@@ -49,7 +49,7 @@ body:
     id: pasos
     attributes:
       label: Pasos para reproducirlo
-      description: Indique la orden o los clics y lo que ocurre.
+      description: Indica la orden o los clics y lo que ocurre.
       placeholder: |
         1. ...
         2. ...
@@ -66,7 +66,7 @@ body:
     id: registro
     attributes:
       label: Mensajes de error o registro
-      description: Salida de `discarium-cli`, mensajes de la interfaz o `journalctl -k` relativos al lector. No incluya rutas personales ni datos del disco.
+      description: Salida de `discarium-cli`, mensajes de la interfaz o `journalctl -k` relativos al lector. No incluyas rutas personales ni datos del disco.
       render: text
   - type: checkboxes
     id: privacidad

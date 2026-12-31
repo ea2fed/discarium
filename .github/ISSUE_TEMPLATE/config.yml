@@ -2,7 +2,7 @@ blank_issues_enabled: false
 contact_links:
   - name: Seguridad
     url: https://github.com/ea2fed/discarium/security/advisories/new
-    about: Informe de vulnerabilidades de forma privada (no use las incidencias públicas).
+    about: Informa de vulnerabilidades de forma privada (no uses las incidencias públicas).
   - name: Documentación
     url: https://github.com/ea2fed/discarium/blob/main/docs/USO.md
     about: Guía de uso, significados de los estados y perfiles de preservación.

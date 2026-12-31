@@ -13,132 +13,128 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licencia: GPL-3.0-only" src="https://img.shields.io/badge/licencia-GPL--3.0--only-2563EB"></a>
+  <img alt="Plataforma: GNU/Linux x86-64" src="https://img.shields.io/badge/plataforma-GNU%2FLinux%20x86--64-0F172A">
   <a href="https://github.com/ea2fed/discarium/releases"><img alt="Última versión" src="https://img.shields.io/github/v/release/ea2fed/discarium?label=versi%C3%B3n&amp;color=38BDF8"></a>
   <a href="https://github.com/ea2fed/discarium/actions/workflows/ci.yml"><img alt="Integración continua" src="https://github.com/ea2fed/discarium/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <img alt="Plataforma: GNU/Linux x86-64" src="https://img.shields.io/badge/plataforma-GNU%2FLinux%20x86--64-0F172A">
 </p>
-
-## Identidad gráfica
-
-El logotipo de Discarium combina una **D en contorno** con el **cubo de un disco
-óptico** sobre una baldosa degradada azul. Es un diseño vectorial propio; los
-SVG originales, las variantes clara, oscura y monocromática, los iconos de 16 a
-512 píxeles y el generador reproducible están en [`assets/brand/`](assets/brand/),
-junto con la composición y licencias ([`LEEME.md`](assets/brand/LEEME.md)).
-
-![Icono de Discarium](assets/discarium-128.png)
 
 ## Descripción
 
-Discarium es una aplicación de código abierto escrita en Rust para documentar y
+Discarium es una aplicación libre, escrita en Rust, para documentar y
 digitalizar CD-ROM y DVD-ROM originales desde GNU/Linux. Lee en modo de solo
 lectura, registra con precisión los sectores que no puede recuperar, genera una
 imagen cruda (BIN/CUE) y una imagen lógica (ISO) cuando procede, y entrega un
-expediente verificable: hashes SHA-256, mapa de sectores, metadatos e informe.
+expediente verificable con hashes SHA-256, mapa de sectores, metadatos e
+informe.
 
-No modifica, parchea ni elude protecciones: es una herramienta de preservación
-y documentación, pensada para conservar el soporte tal como se lee. Tampoco
-promete recuperar sectores cuyos datos no han podido leerse: cuando quedan
-sectores sin datos, el resultado es una **preservación parcial con errores
-documentados**, nunca una copia completa ni «100 % preservada».
+No modifica ejecutables ni elude protecciones: conserva el soporte tal como se
+lee. Cuando quedan sectores sin datos, el resultado es una **preservación
+parcial con errores documentados**, nunca una copia completa.
 
-## Capturas de la aplicación
+## Descarga
+
+La última versión publicada está en
+[GitHub Releases](https://github.com/ea2fed/discarium/releases/latest).
+
+Descarga el paquete `discarium-<versión>-linux-x86_64.tar.gz` y su archivo
+`discarium-<versión>-linux-x86_64.tar.gz.sha256`, y comprueba la suma antes de
+instalar.
+
+## Captura principal
 
 ![Pantalla principal de Discarium en modo claro](docs/capturas/01_inicio_claro.png)
 
-| | |
-|---|---|
-| ![Pantalla principal en modo oscuro](docs/capturas/02_inicio_oscuro.png) | ![Digitalización en progreso](docs/capturas/03_progreso.png) |
-| Pantalla principal en modo oscuro | Digitalización en progreso con la barra de cancelación fija |
-| ![Preservación completada](docs/capturas/04_completada.png) | ![Preservación parcial con errores documentados](docs/capturas/05_parcial.png) |
 | Preservación completada | Preservación parcial con errores documentados |
-| ![Detalles técnicos](docs/capturas/06_detalles_tecnicos.png) | ![Formato no soportado](docs/capturas/07_no_soportado.png) |
-| Detalles técnicos | Formato no soportado |
+|---|---|
+| ![Preservación completada](docs/capturas/04_completada.png) | ![Preservación parcial con errores documentados](docs/capturas/05_parcial.png) |
 
-Todas las capturas usan datos sintéticos de demostración (`DEMO PRUEBA`) y
-rutas neutras, salvo las comprobaciones de lector vacío. La galería completa,
-incluidas la ejecución real en KDE Plasma con Wayland y el escalado al 150 %,
-está en [`docs/capturas/`](docs/capturas/).
+El resto de capturas (modo oscuro, progreso, detalles técnicos, formato no
+soportado, KDE Plasma con Wayland y escalado al 150 %) está en la
+[galería de capturas](docs/capturas/README.md).
 
-## Características principales
+## Características
 
 - **Solo lectura y funcionamiento local**: no abre la unidad en escritura, no
-  descarga nada y no tiene telemetría ni conexión de red.
-- **Lectura directa por SCSI genérico** (`SG_IO`): `READ CD (0xBE)` para CD
-  crudos de 2352 bytes y `READ(10)` para DVD; divide las transferencias según
-  el límite del núcleo (`max_sectors_kb`).
-- **Diagnóstico del lector**: distingue unidad ausente, bandeja abierta, lector
-  vacío, lector aún no preparado, error de comunicación y medio desconocido.
-- **Detección del medio**: tipo, etiqueta de volumen, capacidad, pistas,
-  sesiones, modo de sector y volumen ISO 9660 (+ Joliet).
+  descarga nada, no tiene telemetría ni usa la red.
+- **Lectura óptica directa por `SG_IO`**: `READ CD (0xBE)` para CD con sectores
+  crudos de 2352 bytes y `READ(10)` para DVD; las transferencias se ajustan al
+  límite del núcleo (`max_sectors_kb`).
+- **Detección y diagnóstico del lector**: tipo de medio, etiqueta, capacidad,
+  pistas, sesiones, modo de sector e ISO 9660/Joliet; distingue lector vacío,
+  bandeja abierta, unidad no preparada, medio desconocido y error de
+  comunicación.
 - **Rechazo explícito de formatos no soportados**: audio CD-DA, modo mixto,
-  multisesión, CD-ROM Mode 2 / CD-XA, Blu-ray y HD DVD; un número de sesiones
-  desconocido tampoco se acepta como disco de una sola sesión.
-- **Reintentos acotados y cancelación segura**: tiempo de espera por orden,
-  política de intentos configurable, modo bloque para zonas dañadas extensas y
-  botón de cancelación siempre accesible durante la lectura.
-- **Mapa de sectores preciso**: distingue `recuperado`, `ilegible` (fallo
-  confirmado leyendo el sector), `ilegible_bloque` (no recuperado en bloque
-  dentro de una zona extensa, sin individualizar), `no_verificable` y
-  `no_examinado`. La interfaz y el informe separan los ilegibles comprobados
-  individualmente de los marcados por bloques.
-- **Perfiles de preservación**: convencional, anillo FX, patrón SafeDisc y
-  genérico. Las clasificaciones de protección son siempre **probables**; solo
-  el perfil convencional (sin anomalías) es «identificado».
-- **Expediente verificable**: imagen cruda, ISO derivada, CUE, TOC, mapa CSV,
-  `metadata.json`, `SHA256SUMS` (que cubre también `metadata.json`) e
-  `INFORME_PRESERVACION.md`.
+  multisesión, CD-ROM Mode 2 / CD-XA, Blu-ray y HD DVD.
+- **Mapa de sectores preciso**: `recuperado`, `ilegible` (fallo confirmado
+  individualmente), `ilegible_bloque` (sin individualizar dentro de una zona
+  extensa), `no_verificable` y `no_examinado`; modo bloque con retención de
+  bordes y reintentos acotados.
+- **Perfiles de diagnóstico**: convencional, anillo FX, SafeDisc y genérico. Las
+  clasificaciones de protección son siempre probables; solo el perfil
+  convencional sin anomalías es «identificado».
+- **Expediente verificable**: `disco.bin`, `disco.iso`, `disco.cue`,
+  `disco.toc`, `sectores.csv`, `metadata.json`, `SHA256SUMS` e
+  `INFORME_PRESERVACION.md`. Nunca sobrescribe carpetas ni archivos de
+  preservación.
 - **Verificación posterior**: `discarium-cli verify` recalcula tamaños, SHA-256
-  y EDC, y comprueba el manifiesto; detecta la alteración o la ausencia de la
-  entrada de `metadata.json` en los manifiestos nuevos y sigue aceptando los
-  manifiestos históricos de cinco entradas.
+  y EDC, y comprueba el manifiesto.
 - **Interfaz gráfica** (egui/eframe) en español e inglés, con modo claro y
-  oscuro, adaptación al escalado de KDE Plasma 6 y Wayland, y márgenes y
-  distribución cuidados para ventanas pequeñas.
+  oscuro, barra de cancelación fija y adaptación a ventanas pequeñas, Wayland y
+  escalado al 150 %. La interfaz de línea de órdenes está disponible en español.
 
-## Formatos soportados
+## Compatibilidad y formatos soportados
 
-| Soporte | Estado en 0.1.0 |
+| Soporte | Estado |
 |---|---|
 | CD-ROM de datos Mode 1 (2352 B/sector crudos; 2048 B lógicos) | Sí |
-| DVD-ROM de datos (2048 B lógicos) | Sí (ruta `READ(10)`; **sin validación física** en 0.1.0) |
-| ISO 9660 y ISO 9660 + Joliet | Sí |
-| CD de audio (CD-DA), modo mixto, multisesión | No: se rechazan con mensaje explícito |
-| CD-ROM Mode 2 / CD-XA, Blu-ray, HD DVD | No: se rechazan con mensaje explícito |
-| Discos con número de sesiones desconocido | No: se rechazan (no se asume monosesión) |
+| DVD-ROM de datos (2048 B lógicos) | Sí; ruta `READ(10)` probada mediante simulación, sin validación física todavía |
+| ISO 9660 e ISO 9660 con Joliet | Sí |
+| CD-DA, modo mixto, multisesión, CD-ROM Mode 2 / CD-XA, Blu-ray y HD DVD | No; se rechazan con un mensaje explícito |
+| Discos con número de sesiones desconocido | No; se rechazan |
 
-## Descarga e instalación
+**Plataformas**
 
-La versión 0.1.0 se publica como paquete binario para **GNU/Linux x86-64**
-(compilado para x86-64 base: no exige AVX2). Las notas y los archivos están en
-[GitHub Releases](https://github.com/ea2fed/discarium/releases):
+- Binarios publicados para **GNU/Linux x86-64**, compilados en Ubuntu 22.04 LTS
+  con Rust 1.101.0. La aplicación gráfica requiere glibc 2.35 o posterior y la
+  CLI glibc 2.34 o posterior.
+- **Comprobado** en contenedores limpios de Ubuntu 22.04 LTS, Ubuntu 24.04 LTS
+  y Debian 12, y en CachyOS (Arch) durante el desarrollo. Se ha verificado el
+  arranque de la interfaz y el funcionamiento de la CLI.
+- **Previsiblemente compatible** con otras distribuciones que dispongan de
+  glibc 2.35 o posterior y de las bibliotecas gráficas indicadas (por ejemplo,
+  Fedora reciente o derivadas de Arch), aunque no se han probado una a una.
+- No hay versiones para Windows ni macOS. La arquitectura mantiene separado el
+  backend para facilitar su incorporación futura.
+- Requisito mínimo declarado de Rust para compilar: **1.95** (dependencias de
+  `egui`/`eframe` 0.38); versión comprobada: **1.101.0**.
 
-- `discarium-0.1.0-linux-x86_64.tar.gz` — paquete completo.
-- `discarium-0.1.0-linux-x86_64.tar.gz.sha256` — suma SHA-256 externa del paquete.
+## Instalación
 
-El paquete se compila en **Ubuntu 22.04 LTS** con Rust 1.101.0. La aplicación
-gráfica requiere glibc 2.35 o posterior y la interfaz de línea de órdenes
-glibc 2.34 o posterior, además de las bibliotecas gráficas habituales de
-GTK 3/X11/Wayland/OpenGL. Es compatible con Ubuntu 22.04 o posterior, Debian 12
-o posterior y distribuciones con glibc equivalente o más reciente, como Arch o
-CachyOS. Se ha comprobado el arranque de la interfaz gráfica y de la CLI en
-contenedores limpios de Ubuntu 22.04, Ubuntu 24.04 y Debian 12. No se declara
-compatibilidad universal ni con Windows o macOS; en distribuciones más antiguas,
-compile desde el código fuente.
+### Desde el paquete binario
 
-1. Descomprima el paquete y compruebe el manifiesto:
+1. Descarga el paquete y su suma SHA-256 desde
+   [GitHub Releases](https://github.com/ea2fed/discarium/releases/latest) y
+   comprueba la suma **antes** de extraerlo:
 
 ```bash
-tar -xzf discarium-0.1.0-linux-x86_64.tar.gz
-cd discarium-0.1.0-linux-x86_64
+sha256sum -c discarium-<versión>-linux-x86_64.tar.gz.sha256
+```
+
+2. Extrae el paquete, entra en la carpeta y verifica su contenido:
+
+```bash
+tar -xzf discarium-<versión>-linux-x86_64.tar.gz
+cd discarium-<versión>-linux-x86_64
 sha256sum -c SHA256SUMS
 ```
 
-2. Copie los binarios (y, si lo desea, el lanzador y los iconos) a su perfil:
+3. Instala los binarios y, si quieres, el lanzador y los iconos en tu perfil:
 
 ```bash
 install -Dm755 discarium ~/.local/bin/discarium
 install -Dm755 discarium-cli ~/.local/bin/discarium-cli
+install -Dm644 LICENSE ~/.local/share/doc/discarium/LICENSE
+install -Dm644 AVISOS_TERCEROS.md ~/.local/share/doc/discarium/AVISOS_TERCEROS.md
 install -Dm644 share/applications/discarium.desktop ~/.local/share/applications/discarium.desktop
 for s in 16 32 48 64 128 256 512; do
   install -Dm644 "share/icons/hicolor/${s}x${s}/apps/discarium.png" \
@@ -146,70 +142,31 @@ for s in 16 32 48 64 128 256 512; do
 done
 ```
 
-3. Dependencias en tiempo de ejecución (paquetes habituales):
+Asegúrate de que `~/.local/bin` está en tu `PATH`. En KDE Plasma puede ser
+necesario ejecutar `kbuildsycoca6` si el lanzador no aparece de inmediato.
 
-- **Arch/CachyOS**: `gtk3` (la interfaz usa GTK 3 solo para el selector de
-  carpetas), `libxkbcommon`, `libxkbcommon-x11`, `wayland`, `libx11`,
-  `libxcursor`, `libxi`, `libxrandr`, `mesa`, `fontconfig`, `freetype2`, `glib2`,
-  `pango`, `cairo`, `dbus`.
+**Dependencias de ejecución** (paquetes habituales):
+
+- **Arch/CachyOS**: `gtk3` (solo para el selector de carpetas), `libxkbcommon`,
+  `libxkbcommon-x11`, `wayland`, `libx11`, `libxcursor`, `libxi`, `libxrandr`,
+  `mesa`, `fontconfig`, `freetype2`, `glib2`, `pango`, `cairo`, `dbus`.
 - **Debian/Ubuntu**: `libgtk-3-0`, `libxkbcommon0`, `libxkbcommon-x11-0`,
   `libwayland-client0`, `libwayland-cursor0`, `libwayland-egl1`, `libx11-6`,
   `libxcursor1`, `libxi6`, `libxrandr2`, `libgl1`, `libegl1`,
   `libfontconfig1`, `libfreetype6`, `libglib2.0-0`, `libpango-1.0-0`,
   `libcairo2`, `libdbus-1-3`.
 
-El binario `discarium-cli` solo depende de la biblioteca C y de `libgcc_s`.
-Para el acceso a la unidad óptica, el usuario debe pertenecer al grupo con
-permiso de lectura sobre `/dev/sr*` (habitualmente `cdrom` u `optical`); no
-requiere ejecutarse como root. El archivo `LEEME.txt` incluido en el paquete
-resume estos pasos.
+`discarium-cli` solo necesita la biblioteca C y `libgcc_s`. Para acceder a la
+unidad óptica, tu usuario debe tener permiso de lectura sobre `/dev/sr*`
+(habitualmente el grupo `cdrom` u `optical`); no hace falta ejecutar como root.
 
-## Guía rápida de utilización
+El paquete incluye `LEEME.txt` con estas instrucciones y `AVISOS_TERCEROS.md`
+con las licencias de las dependencias.
 
-1. Conecte el lector e introduzca el disco. Pulse **Actualizar** si conecta el
-   lector con la aplicación abierta.
-2. Elija la unidad óptica y compruebe la información detectada: etiqueta,
-   capacidad, pistas, sesiones y sistema de archivos.
-3. Elija la carpeta de destino: Discarium crea dentro una carpeta nueva con la
-   etiqueta del disco (y un sufijo si ya existe). Nunca sobrescribe archivos.
-4. Pulse **Iniciar digitalización**. El progreso, la velocidad y el tiempo
-   restante se muestran cuando hay datos suficientes para calcularlos; la barra
-   inferior mantiene **Cancelar** accesible en todo momento y detiene la lectura
-   de forma segura conservando un resultado parcial identificado como tal.
-5. Al terminar, abra la carpeta o el informe. Puede verificar el expediente con
-   `discarium-cli verify`.
+### Desde el código fuente
 
-Significado de los estados del mapa de sectores y de los perfiles en
-[`docs/USO.md`](docs/USO.md) y [`docs/PERFILES.md`](docs/PERFILES.md).
-
-## Uso mediante la línea de órdenes
-
-```bash
-discarium-cli list                                  # unidades detectadas y estado
-discarium-cli probe --device /dev/sr0               # información del medio
-discarium-cli image --device /dev/sr0 --out ~/Discarium
-discarium-cli verify ~/Discarium/ETIQUETA           # verificar un expediente
-```
-
-Códigos de salida de `image`: `0` completada, `2` parcial con errores, `3`
-cancelada, `4` error de preservación, `5` formato no soportado.
-
-Prueba sin hardware con una imagen sintética:
-
-```bash
-discarium-cli fixture --out /tmp/demo.bin --sectors 2500 --label "DEMO PRUEBA"
-DISCARIUM_SIMULATE_IMAGE=/tmp/demo.bin DISCARIUM_SIMULATE_ERRORS=900-1700 \
-  ./target/release/discarium
-```
-
-Variables de apoyo: `DISCARIUM_SIMULATE_IMAGE`, `DISCARIUM_SIMULATE_ERRORS`
-(LSN sueltos o intervalos, p. ej. `12,40-45`), `DISCARIUM_DESTINATION`.
-
-## Compilación desde el código fuente
-
-Requisitos: Rust estable (el proyecto declara `rust-version = 1.85`; probado con
-1.101.0), `pkg-config`, cabeceras de GTK 3 y las bibliotecas de desarrollo de
-X11/Wayland/OpenGL.
+Requisitos: Rust 1.95 o posterior (probado con 1.101.0), `pkg-config`,
+cabeceras de GTK 3 y bibliotecas de desarrollo de X11, Wayland y OpenGL.
 
 ```bash
 # Arch/CachyOS
@@ -226,12 +183,9 @@ sudo apt-get install -y --no-install-recommends pkg-config libgtk-3-dev \
 cargo build --release --locked
 ```
 
-Binarios resultantes:
-
-- `target/release/discarium` — aplicación gráfica.
-- `target/release/discarium-cli` — interfaz de línea de órdenes (apoyo y pruebas).
-
-Pruebas y comprobaciones (las mismas que ejecuta la integración continua):
+Los binarios quedan en `target/release/discarium` y
+`target/release/discarium-cli`. Para ejecutar las mismas comprobaciones que la
+integración continua:
 
 ```bash
 cargo fmt --all -- --check
@@ -240,105 +194,97 @@ cargo test --locked
 cargo build --release --locked
 ```
 
-Las pruebas públicas usan exclusivamente fixtures sintéticos generados en
-tiempo de ejecución; no necesitan discos reales ni acceso a datos del usuario.
+## Guía rápida
 
-## Compatibilidad comprobada y limitaciones conocidas
+1. Conecta el lector e introduce un disco. Pulsa **Actualizar** si conectas el
+   lector con la aplicación abierta.
+2. Elige la unidad óptica y revisa la información detectada: etiqueta,
+   capacidad, pistas, sesiones y sistema de archivos.
+3. Elige la carpeta de destino. Discarium crea dentro una carpeta nueva con la
+   etiqueta del disco (y un sufijo si ya existe) y nunca sobrescribe nada.
+4. Pulsa **Iniciar digitalización**. La barra inferior mantiene **Cancelar**
+   accesible durante la lectura; al terminar, abre la carpeta o el informe.
+5. Verifica el expediente cuando quieras con `discarium-cli verify`.
 
-**Comprobado con hardware real** (lector TSSTcorp CDDVDW SE-208GB por USB):
+### Línea de órdenes
 
-- CD-ROM original de FX Interactive con anillo dañado: 336.720 sectores;
-  330.199 recuperados, 6.521 ilegibles documentados en 135 bloques sin
-  individualizar más los bordes refinados; 55 min 37 s con la política por
-  defecto; perfil compatible con anillo FX (probable).
-- CD-R de datos de prueba: 70.176 sectores; 70.174 recuperados, 1 sector no
-  verificable y 1 ilegible (los dos últimos de la grabación); 111,7 s; perfil
-  genérico; manifiesto de seis entradas verificado.
-- Estados de bandeja abierta, lector sin disco, cambio de soporte y cancelación
-  real comprobados en CLI y en la interfaz.
+Crea primero la carpeta de destino: `image --out` exige que exista.
 
-**Comprobado sin hardware físico** (simulación y pruebas unitarias o de
-integración): DVD-ROM (lectura lógica y perfiles), multisesión (respuestas
-sintéticas de 2 y 3 sesiones), CD Mode 2, banda de anillo, dispersión tipo
-SafeDisc y datos corruptos.
+```bash
+mkdir -p ~/Discarium
+discarium-cli list                                  # unidades detectadas
+discarium-cli probe --device /dev/sr0               # información del medio
+discarium-cli image --device /dev/sr0 --out ~/Discarium
+discarium-cli verify ~/Discarium/ETIQUETA           # verificar un expediente
+```
 
-**Limitaciones conocidas de la versión 0.1.0**:
+Códigos de salida de `image`: `0` completada, `2` parcial con errores, `3`
+cancelada, `4` error de preservación y `5` formato no soportado. La CLI muestra
+sus mensajes en español.
 
-- La validación física con **DVD-ROM de datos**, con CD-ROM prensados sin
-  errores y con otros modelos de lector continúa pendiente; estas rutas están
-  probadas mediante simulación y pruebas automatizadas, no con hardware real.
-- No se comprueba ECC (solo EDC en CD Mode 1); un byte de ECC alterado no se
-  detectaría, aunque sí el SHA-256 del archivo.
-- Los perfiles de anillo FX y SafeDisc son clasificaciones probables basadas en
-  geometría y nombres de archivo, no identificaciones definitivas.
-- No lee audio, modo mixto, multisesión, CD-XA, Blu-ray ni HD DVD.
-- Plataforma inicial GNU/Linux x86-64; la arquitectura está separada por
-  backend para futuras plataformas, pero no hay versiones para Windows ni macOS.
-- Un CD-R con defectos al final de la grabación puede quedar como preservación
-  parcial con errores documentados; no se inventan datos ni se promete recuperar
-  los sectores ilegibles.
-- Las imágenes obtenidas sirven para preservar y documentar el soporte; no se
-  garantiza que sustituyan mecanismos originales de autenticación ni que hagan
-  funcionar juegos o programas. Discarium no genera parches ni modifica
-  ejecutables.
+### Prueba con datos sintéticos
 
-Consulte [`docs/LIMITACIONES.md`](docs/LIMITACIONES.md) y
-[`docs/PERFILES.md`](docs/PERFILES.md).
+El comando `fixture` crea una imagen de CD de prueba y **rechaza** un archivo de
+destino que ya exista. Después puedes abrir la aplicación con esa unidad
+simulada:
+
+```bash
+discarium-cli fixture --out /tmp/demo.bin --sectors 2500 --label "DEMO PRUEBA"
+mkdir -p /tmp/salida
+
+# Si instalaste el paquete binario:
+DISCARIUM_SIMULATE_IMAGE=/tmp/demo.bin DISCARIUM_DESTINATION=/tmp/salida discarium
+
+# Si compilaste desde el código fuente:
+DISCARIUM_SIMULATE_IMAGE=/tmp/demo.bin DISCARIUM_DESTINATION=/tmp/salida \
+  ./target/release/discarium
+```
+
+Variables de apoyo: `DISCARIUM_SIMULATE_IMAGE`, `DISCARIUM_SIMULATE_ERRORS`
+(LSN sueltos o intervalos, por ejemplo `12,40-45`) y `DISCARIUM_DESTINATION`.
+
+## Documentación técnica
+
+- [`docs/USO.md`](docs/USO.md): guía de uso, archivos generados y estados.
+- [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): módulos y decisiones de diseño.
+- [`docs/PERFILES.md`](docs/PERFILES.md): criterios de diagnóstico de perfiles.
+- [`docs/LIMITACIONES.md`](docs/LIMITACIONES.md): alcance y limitaciones conocidas.
+- [`docs/PRUEBAS.md`](docs/PRUEBAS.md): pruebas automatizadas y verificaciones.
+- [`docs/capturas/README.md`](docs/capturas/README.md): galería de capturas.
+- [`docs/NOTAS_PUBLICACION_0.1.1.md`](docs/NOTAS_PUBLICACION_0.1.1.md): notas de
+  la última versión.
+- [`AVISOS_TERCEROS.md`](AVISOS_TERCEROS.md): licencias de las dependencias.
+- [`assets/brand/LEEME.md`](assets/brand/LEEME.md): uso y generación de los
+  recursos gráficos.
 
 ## Hoja de ruta
 
-Previsiones para versiones futuras; **la versión 0.1.0 no incluye ninguna de
-estas funciones**:
+Previsiones para versiones futuras; no forman parte de la versión actual:
 
 - Validación física con DVD-ROM de datos, CD-ROM prensados sin errores y más
-  modelos de lector; ajustes de tiempos y compatibilidad de firmware.
+  modelos de lector.
 - Lectura de CD-ROM Mode 2 / CD-XA, modo mixto y discos multisesión.
 - Comprobación de ECC además de EDC en sectores Mode 1.
-- Posibilidad de completar o reanudar una preservación parcial sobre una
-  carpeta existente, manteniendo la verificación del manifiesto.
+- Reanudación de preservaciones parciales manteniendo la integridad del
+  manifiesto.
 - Versiones para Windows y macOS.
-- Empaquetado en formatos de distribución (Flatpak, paquetes nativos) con
-  empaquetadores de la comunidad y publicación en AUR.
+- Empaquetado en Flatpak, AppImage, DEB, RPM y AUR.
 
-## Participación en el proyecto
+## Participación
 
-Las incidencias y propuestas se gestionan en
+Las incidencias y propuestas se atienden en
 [GitHub Issues](https://github.com/ea2fed/discarium/issues) con plantillas en
-español para errores, mejoras y, especialmente, experiencias con **nuevos
-formatos ópticos y modelos de lector**. No adjunte contenido protegido datos
-personales ni números de serie. Para vulnerabilidades, utilice el aviso privado
-descrito en [`SECURITY.md`](SECURITY.md).
+español para errores, mejoras y experiencias con nuevos formatos o lectores. No
+adjuntes contenido protegido, fotografías personales, números de serie ni rutas
+privadas.
 
-Consulte [`CONTRIBUTING.md`](CONTRIBUTING.md) para el flujo de contribución,
-estilo de código y licencia de las aportaciones.
-
-Documentación técnica:
-
-- [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) — módulos y decisiones de diseño.
-- [`docs/USO.md`](docs/USO.md) — guía de uso y significados de los estados.
-- [`docs/PERFILES.md`](docs/PERFILES.md) — criterios de diagnóstico de perfiles.
-- [`docs/LIMITACIONES.md`](docs/LIMITACIONES.md) — lo que esta versión no hace.
-- [`docs/PRUEBAS.md`](docs/PRUEBAS.md) — pruebas automatizadas, regresiones y
-  verificaciones independientes.
-- [`docs/NOTAS_PUBLICACION_0.1.0.md`](docs/NOTAS_PUBLICACION_0.1.0.md) — notas de
-  publicación de la versión.
-- [`CHANGELOG.md`](CHANGELOG.md) — cambios de la versión.
-
-## Seguridad y ética
-
-- Nunca abre la unidad en escritura ni envía órdenes de escritura al medio.
-- Nunca sobrescribe archivos o carpetas existentes (`create_new` / `O_EXCL`);
-  rechaza destinos en `/dev`, `/proc`, `/sys` y `/run`.
-- Valida rutas y nombres de archivo; las etiquetas de disco se sanean.
-- No ejecuta archivos del disco, no descarga nada y no incorpora parches ni
-  mecanismos de elusión de protecciones.
-- No necesita ejecutarse como root. Consulte [`SECURITY.md`](SECURITY.md).
+Consulta [`CONTRIBUTING.md`](CONTRIBUTING.md) para el flujo de contribución y
+[`SECURITY.md`](SECURITY.md) para comunicar vulnerabilidades de forma privada.
 
 ## Licencia
 
-GPL-3.0-only. Consulte [`LICENSE`](LICENSE) para el texto oficial de la
-GNU General Public License, versión 3. Los recursos de identidad gráfica están
-incluidos en el proyecto bajo la misma licencia; la tipografía Noto Sans se
-utilizó conforme a la SIL Open Font License 1.1 y aparece convertida a
-contornos (texto de la licencia en
-[`assets/brand/LICENCIA_NOTO_SANS_OFL.txt`](assets/brand/LICENCIA_NOTO_SANS_OFL.txt)).
+GPL-3.0-only. El texto oficial de la GNU General Public License v3 está en
+[`LICENSE`](LICENSE). Los recursos gráficos forman parte del proyecto bajo la
+misma licencia; la tipografía Noto Sans se usa conforme a la SIL Open Font
+License 1.1. Las licencias de las dependencias de terceros se detallan en
+[`AVISOS_TERCEROS.md`](AVISOS_TERCEROS.md).

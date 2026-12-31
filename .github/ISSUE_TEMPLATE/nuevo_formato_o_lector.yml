@@ -1,15 +1,15 @@
 name: Nuevo formato o lector
-description: Compartir experiencias con otros formatos ópticos, modelos de lector o firmware
+description: Comparte tu experiencia con otros formatos ópticos, modelos de lector o firmware
 title: "[Lector o formato] "
 labels: ["lector", "formato"]
 body:
   - type: markdown
     attributes:
       value: |
-        Esta plantilla sirve para reunir experiencias que ayuden a ampliar la
-        compatibilidad de Discarium. No es necesario que el disco sea compatible
-        con la versión 0.1.0: también es útil saber qué ocurre con formatos no
-        soportados. No adjunte el contenido del disco ni datos personales.
+        Esta plantilla reúne experiencias que ayudan a ampliar la compatibilidad
+        de Discarium. No hace falta que el disco sea compatible con la versión
+        actual: también es útil saber qué ocurre con formatos no soportados.
+        No adjuntes el contenido del disco ni datos personales.
   - type: dropdown
     id: tipo
     attributes:
@@ -27,7 +27,7 @@ body:
     id: lector
     attributes:
       label: Lector
-      description: Modelo y conexión. No incluya el número de serie.
+      description: Modelo y conexión. No incluyas el número de serie.
       placeholder: "TSSTcorp CDDVDW SE-208GB por USB"
     validations:
       required: true
@@ -42,7 +42,7 @@ body:
     id: medio
     attributes:
       label: Datos del medio
-      description: Tipo de soporte (prenado, CD-R, DVD-ROM), número de sectores, pistas, sesiones, modo de sector y etiqueta solo si no es personal.
+      description: Tipo de soporte (prensado, CD-R, DVD-ROM), número de sectores, pistas, sesiones, modo de sector y etiqueta solo si no es personal.
       placeholder: "DVD-ROM de datos, 2.295.104 sectores, 1 pista, 1 sesión..."
     validations:
       required: true
@@ -58,7 +58,7 @@ body:
     id: otros
     attributes:
       label: Qué hacen otras herramientas o sistemas
-      description: Si lo ha comprobado, indique qué hacen `cd-info`, `iso-info`, el lector en otro sistema, etc.
+      description: Si lo has comprobado, indica qué hacen `cd-info`, `iso-info`, el lector en otro sistema, etc.
   - type: checkboxes
     id: privacidad
     attributes:

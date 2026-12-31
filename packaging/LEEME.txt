@@ -3,7 +3,7 @@ Discarium @VERSION@ — paquete para GNU/Linux x86-64
 
 Preservación digital local de soportes ópticos originales (CD-ROM y DVD-ROM).
 Aplicación de código abierto en Rust, licencia GPL-3.0-only, funcionamiento
-completamente local y sin telemetría.
+local y sin telemetría.
 
 Contenido del paquete
 ---------------------
@@ -12,6 +12,7 @@ Contenido del paquete
   discarium-cli             Interfaz de línea de órdenes
   LICENSE                   Texto oficial de la GNU General Public License v3
   LEEME.txt                 Este archivo
+  AVISOS_TERCEROS.md        Licencias de las dependencias de terceros
   SHA256SUMS                Sumas SHA-256 de todos los archivos del paquete
   share/applications/discarium.desktop
   share/icons/hicolor/16x16/apps/discarium.png
@@ -28,10 +29,13 @@ Requisitos
 - Plataforma: GNU/Linux x86-64, sin AVX2 ni extensiones modernas.
 - Biblioteca C: el paquete se compila en Ubuntu 22.04 LTS. La aplicación
   gráfica requiere glibc 2.35 o posterior y la interfaz de línea de órdenes
-  glibc 2.34 o posterior. Funciona en Ubuntu 22.04 o posterior, Debian 12 o
-  posterior y distribuciones con glibc equivalente o más reciente (Arch,
-  CachyOS, Fedora). No es universal para distribuciones con una glibc más
-  antigua; en ese caso, compile desde el código fuente.
+  glibc 2.34 o posterior.
+- Distribuciones comprobadas en contenedores limpios: Ubuntu 22.04, Ubuntu
+  24.04 y Debian 12. Previsiblemente funcionará en otras distribuciones con
+  glibc equivalente o más reciente y las bibliotecas indicadas (por ejemplo,
+  Fedora reciente o derivadas de Arch), aunque no se han probado una a una. No
+  es universal para distribuciones con glibc más antigua; en ese caso, compila
+  desde el código fuente.
 - Dependencias de la interfaz (paquetes de runtime habituales):
   * Arch/CachyOS: gtk3, libxkbcommon, libxkbcommon-x11, wayland, libx11,
     libxcursor, libxi, libxrandr, mesa, fontconfig, freetype2, glib2, pango,
@@ -42,11 +46,18 @@ Requisitos
     libegl1, libfontconfig1, libfreetype6, libglib2.0-0, libpango-1.0-0,
     libcairo2, libdbus-1-3.
 - La CLI solo depende de libc y libgcc_s.
-- Acceso a la unidad óptica: el usuario debe tener permiso de lectura sobre
+- Acceso a la unidad óptica: tu usuario debe tener permiso de lectura sobre
   /dev/sr* (normalmente grupo cdrom u optical). No requiere root.
 
 Verificación de integridad
 --------------------------
+
+Comprueba primero la suma externa descargada junto al paquete, antes de
+extraerlo:
+
+  sha256sum -c discarium-@VERSION@-linux-x86_64.tar.gz.sha256
+
+Después de extraerlo, comprueba el manifiesto interior:
 
   sha256sum -c SHA256SUMS
 
@@ -56,6 +67,7 @@ Instalación en el perfil del usuario
   install -Dm755 discarium ~/.local/bin/discarium
   install -Dm755 discarium-cli ~/.local/bin/discarium-cli
   install -Dm644 LICENSE ~/.local/share/doc/discarium/LICENSE
+  install -Dm644 AVISOS_TERCEROS.md ~/.local/share/doc/discarium/AVISOS_TERCEROS.md
   install -Dm644 share/applications/discarium.desktop \
     ~/.local/share/applications/discarium.desktop
   for s in 16 32 48 64 128 256 512; do
@@ -63,32 +75,34 @@ Instalación en el perfil del usuario
       "$HOME/.local/share/icons/hicolor/${s}x${s}/apps/discarium.png"
   done
 
-Asegúrese de que ~/.local/bin está en el PATH. Si la integración de
-escritorio no se actualiza, cierre la sesión o ejecute `kbuildsycoca6`
-(KDE Plasma) / `update-desktop-database`.
+Asegúrate de que ~/.local/bin está en el PATH. Si la integración de escritorio
+no se actualiza, cierra la sesión o ejecuta `kbuildsycoca6` (KDE Plasma) o
+`update-desktop-database`.
 
 Uso rápido
 ----------
 
-1. Ejecute `discarium`, elija la unidad óptica y la carpeta de destino.
-2. Pulse «Iniciar digitalización». Se crea una carpeta nueva por disco, sin
-   sobrescribir nada. La barra inferior mantiene «Cancelar» accesible durante
-   la lectura y conserva un resultado parcial identificado como tal.
-3. Verifique el expediente con: `discarium-cli verify RUTA/DEL/DISCO`
+1. Ejecuta `discarium`, elige la unidad óptica y la carpeta de destino.
+2. Pulsa «Iniciar digitalización». Se crea una carpeta nueva por disco, sin
+   sobrescribir nada. La barra inferior mantiene «Cancelar» accesible durante la
+   lectura y conserva un resultado parcial identificado como tal.
+3. Verifica el expediente con: `discarium-cli verify RUTA/DEL/DISCO`
 
-Línea de órdenes:
+Línea de órdenes (mensajes en español; crea antes la carpeta de destino):
 
+  mkdir -p ~/Discarium
   discarium-cli list
   discarium-cli probe --device /dev/sr0
   discarium-cli image --device /dev/sr0 --out ~/Discarium
   discarium-cli verify ~/Discarium/ETIQUETA
   discarium-cli fixture --out /tmp/demo.bin --sectors 2500 --label "DEMO PRUEBA"
 
-Códigos de salida de `image`: 0 completada, 2 parcial con errores, 3 cancelada,
-4 error de preservación, 5 formato no soportado.
+`fixture` rechaza un archivo de destino que ya exista. Códigos de salida de
+`image`: 0 completada, 2 parcial con errores, 3 cancelada, 4 error de
+preservación, 5 formato no soportado.
 
-Limitaciones conocidas de la versión 0.1.0
-------------------------------------------
+Limitaciones conocidas
+----------------------
 
 - DVD-ROM físico, CD-ROM prensados sin errores y otros lectores no se han
   validado físicamente; esas rutas están probadas mediante simulación.
@@ -107,10 +121,11 @@ Licencia
 --------
 
 GPL-3.0-only. Véase LICENSE (texto oficial de la GNU General Public License,
-versión 3, sin modificaciones). Los recursos de identidad gráfica forman parte
-del proyecto bajo la misma licencia; la tipografía Noto Sans se usó conforme a
-la SIL Open Font License 1.1, convertida a contornos.
+versión 3, sin modificaciones). Los recursos gráficos forman parte del proyecto
+bajo la misma licencia; la tipografía Noto Sans se usó conforme a la SIL Open
+Font License 1.1, convertida a contornos. Las licencias de las dependencias de
+terceros se detallan en AVISOS_TERCEROS.md.
 
-Más documentación: repositorio del proyecto https://github.com/ea2fed/discarium
-(README.md y docs/). Para informar de errores o de experiencias con lectores y
-formatos: https://github.com/ea2fed/discarium/issues
+Más documentación: https://github.com/ea2fed/discarium (README.md y docs/).
+Para informar de errores o de experiencias con lectores y formatos:
+https://github.com/ea2fed/discarium/issues

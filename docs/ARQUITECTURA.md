@@ -1,4 +1,4 @@
-# Arquitectura de Discarium 0.1.0
+# Arquitectura de Discarium
 
 ## Visión general
 
@@ -19,22 +19,22 @@ src/
 ├── backend/
 │   ├── mod.rs         rasgo SectorSource, Backend, errores, SenseInfo
 │   ├── linux.rs       ÚNICO módulo con código unsafe (SG_IO, ioctls, statvfs)
-│   └── simulated.rs   fuente simulada + generador de imágenes sintéticas
+│   └── simulated.rs   fuente simulada y generador de imágenes sintéticas
 ├── engine.rs          motor de preservación y flujo del trabajo
 ├── output/            carpeta de salida, CUE/TOC, CSV, metadatos, informe
 ├── verify.rs          verificación posterior desde disco
-├── i18n.rs            textos español/inglés de la interfaz
+├── i18n.rs            textos español/inglés de la interfaz gráfica
 └── ui/
     ├── app.rs         estado de la aplicación y dibujado egui
     ├── theme.rs       paletas clara/oscura y estilo
-    └── icon.rs        icono original (vectorial en egui y RGBA de ventana)
+    └── icon.rs        icono de la aplicación (vectorial en egui y RGBA)
 ```
 
 ## Separación de responsabilidades
 
 1. **Interfaz (`ui/`)**: solo presenta estado y lanza trabajos en segundo plano.
    No toca dispositivos ni archivos de salida; recibe eventos por canales
-   (`std::sync::mpsc`). El hilo gráfico nunca se bloquea durante una lectura.
+   (`std::sync::mpsc`). El hilo gráfico no se bloquea durante una lectura.
 2. **Backend (`backend/`)**: detecta unidades, abre el dispositivo en solo
    lectura y lee sectores. Expone el rasgo `SectorSource`, de modo que el motor
    no conoce ninguna API del sistema operativo. `backend::linux` concentra todo
@@ -83,35 +83,34 @@ UI/CLI ──► Backend::open_source ──► SectorSource (LinuxSource | Simu
   transferidos. `CDROM_DRIVE_STATUS` devuelve el estado como valor de retorno
   del ioctl.
 - **Zonas dañadas extensas**: el motor lee por bloques de `chunk_sectors` (16
-  por defecto) con reintentos y baja a sector a sector si un bloque falla. Si
-  un bloque completo tiene al menos 3/4 de sectores ilegibles, entra en «modo
+  por defecto) con reintentos y baja a sector a sector si un bloque falla. Si un
+  bloque completo tiene al menos 3/4 de sectores ilegibles, entra en «modo
   bloque» (48 sectores, un intento). Cada bloque fallido en ese modo se sondea
   por su último sector y, si también falla, se retiene en una cola de tres
   bloques; al reanudarse la lectura se sondean los retenidos de más nuevo a más
   antiguo: los que ahora se leen se refinan sector a sector y el resto se marcan
   como ilegibles sin individualizar. Así los bordes quedan exactos y un fallo
-  transitorio del lector junto a la banda no se convierte en ilegible falso.
-  Las peticiones que superan `max_sectors_kb` (sysfs) se dividen en varias
-  órdenes `SG_IO`.
-- **Sin libcdio**: la experiencia de los proyectos anteriores demostró que la
-  lectura normal del dispositivo entrega sectores «cocinados» de 2048 bytes.
-  Con `SG_IO` y `READ CD (0xBE, flags 0xF8)` se obtienen los 2352 bytes crudos,
-  incluidos sincronismo, cabecera, EDC y ECC. Discarium usa esa vía ya probada
-  y evita una dependencia nativa adicional.
+  transitorio del lector junto a la banda no se convierte en ilegible falso. Las
+  peticiones que superan `max_sectors_kb` (sysfs) se dividen en varias órdenes
+  `SG_IO`.
+- **Lectura cruda con `SG_IO`**: la lectura normal del dispositivo entrega
+  sectores lógicos de 2048 bytes. Con `SG_IO` y `READ CD (0xBE, flags 0xF8)` se
+  obtienen los 2352 bytes crudos, incluidos sincronismo, cabecera, EDC y ECC.
+  Discarium evita así una dependencia nativa adicional como libcdio.
 - **Solo lectura por construcción**: el backend abre siempre con `O_RDONLY`;
   no existe ninguna ruta de código que escriba en la unidad ni que envíe
   órdenes de escritura.
 - **Relleno sintético explícito**: los sectores ilegibles se rellenan con ceros
   para conservar los offsets, pero se cuentan, se listan en `sectores.csv`, en
   `metadata.json` (`relleno_sintetico`) y en el informe.
-- **Verificación de lo escrito**: los hashes se calculan durante la escritura
-  y se vuelven a recalcular desde disco antes de cerrar el expediente. El EDC
-  se comprueba sobre la imagen final, no sobre memoria. `SHA256SUMS` cubre los
+- **Verificación de lo escrito**: los hashes se calculan durante la escritura y
+  se vuelven a recalcular desde disco antes de cerrar el expediente. El EDC se
+  comprueba sobre la imagen final, no sobre memoria. `SHA256SUMS` cubre los
   archivos de datos (imágenes, `disco.cue`, `disco.toc`, `sectores.csv`) y
   `metadata.json`; se comprueba desde disco que todas las entradas coinciden y
-  que no falta ningún archivo esencial. Como `metadata.json` guarda el
-  resultado de esa comprobación, la finalización se hace en dos pasadas
-  estables (metadatos → manifiesto → comprobación) hasta que ambos coinciden.
+  que no falta ningún archivo esencial. Como `metadata.json` guarda el resultado
+  de esa comprobación, la finalización se hace en dos pasadas estables
+  (metadatos, manifiesto y comprobación) hasta que ambos coinciden.
 - **Descriptores**: `disco.cue` usa `TRACK 01 MODE1/2352`; `disco.toc` usa
   `TRACK MODE1_RAW` (en cdrdao `MODE1` son 2048 bytes sin cabecera) y la
   longitud de `DATAFILE` en bloques (`MM:SS:FF`), sin el desplazamiento de 150
@@ -124,31 +123,34 @@ UI/CLI ──► Backend::open_source ──► SectorSource (LinuxSource | Simu
 - **Confianza de perfiles**: las clasificaciones de protección (anillo FX,
   SafeDisc) son siempre «probable»; solo el perfil convencional puede ser
   «identificada».
-- **Sesiones**: solo se acepta un disco cuando READ TOC formato 1 confirma
+- **Sesiones**: solo se acepta un disco cuando `READ TOC` formato 1 confirma
   exactamente una sesión; más de una se rechaza como multisesión y un número
   desconocido se rechaza también (no se asume monosesión).
-- **Identidad e icono**: los SVG y PNG originales viven en `assets/brand/`;
-  `src/ui/icon.rs` dibuja la misma geometría (letra D con el cubo del disco en
-  el contador) con el pintor de egui y como RGBA para la ventana. Los activos de
-  identidad se distribuyen bajo GPL-3.0-only; la tipografía Noto Sans (OFL 1.1)
-  se convirtió a contornos.
+- **Recursos gráficos e icono**: los SVG, PNG y portadas oficiales viven en
+  `assets/brand/` y se generan con `assets/brand/generar_activos.py`;
+  `src/ui/icon.rs` dibuja el icono en la cabecera de egui y como RGBA para la
+  ventana. Los recursos se distribuyen bajo GPL-3.0-only; la tipografía Noto
+  Sans (OFL 1.1) se convirtió a contornos.
 - **Sin sobrescritura**: la carpeta de salida se reserva con `create_dir` y los
   archivos con `OpenOptions::create_new` (`O_CREAT|O_EXCL`), que falla ante
-  cualquier nombre existente, incluso enlaces simbólicos.
+  cualquier nombre existente, incluso enlaces simbólicos. El comando
+  `discarium-cli fixture` también usa `create_new` para sus imágenes.
 - **Fuente simulada**: `backend::simulated` permite probar lectura correcta,
   errores, corrupción, cancelación y retirada de soporte sin hardware, y
   generar imágenes sintéticas para pruebas. Nunca se usa en una digitalización
-  real salvo que el usuario active `DISCARIUM_SIMULATE_IMAGE` a propósito.
-- **Hilos**: la lectura, el sondeo del medio y la apertura de fuente se hacen
-  en hilos hijos; al terminar o cancelar, el hilo cae y el descriptor se cierra
+  real salvo que se active `DISCARIUM_SIMULATE_IMAGE` a propósito.
+- **Hilos**: la lectura, el sondeo del medio y la apertura de fuente se hacen en
+  hilos hijos; al terminar o cancelar, el hilo cae y el descriptor se cierra
   (`OwnedFd`). No se lanzan procesos externos para leer (solo `xdg-open` a
   petición del usuario para abrir la carpeta o el informe).
-- **Sin `target-cpu=native`**: compilación x86-64 base, compatible con el Xeon
-  E5-2620 sin AVX2.
+- **Compilación x86-64 base**: sin `target-cpu=native`, de modo que los
+  binarios publicados no exigen AVX2.
 - **Configuración mínima**: `~/.config/discarium/config.json` guarda solo tema,
   idioma y última carpeta.
+- **Idiomas**: la interfaz gráfica usa `i18n.rs` (español e inglés); la CLI,
+  los mensajes de error y el informe se generan en español.
 
-## Dependencias
+## Dependencias directas
 
 | Crate | Uso | Licencia |
 |---|---|---|
@@ -159,5 +161,7 @@ UI/CLI ──► Backend::open_source ──► SectorSource (LinuxSource | Simu
 | `chrono` 0.4 | fechas locales del informe | MIT OR Apache-2.0 |
 | `libc` 0.2 | ioctls y `statvfs` en el backend Linux | MIT OR Apache-2.0 |
 
-Todas son compatibles con GPL-3.0-only. No hay runtimes de JavaScript ni
+Todas son compatibles con GPL-3.0-only. La relación completa de dependencias
+indirectas, sus licencias y los textos aplicables está en
+[`AVISOS_TERCEROS.md`](../AVISOS_TERCEROS.md). No hay runtimes de JavaScript ni
 dependencia de Python en tiempo de ejecución.

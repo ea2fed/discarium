@@ -2,16 +2,12 @@
   <title>Discarium</title>
   <desc>Icono de Discarium: letra D en contorno con el cubo de un disco óptico</desc>
   <defs>
-    <linearGradient id="gradA" x1="0.2" y1="0" x2="0.8" y2="1">
-      <stop offset="0" stop-color="#38BDF8"/>
-      <stop offset="1" stop-color="#2563EB"/>
-    </linearGradient>
-    <linearGradient id="gradTileB" x1="0.1" y1="0" x2="0.9" y2="1">
+    <linearGradient id="gradTile" x1="0.1" y1="0" x2="0.9" y2="1">
       <stop offset="0" stop-color="#2563EB"/>
       <stop offset="1" stop-color="#0F172A"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#gradTileB)"/>
+  <rect width="512" height="512" rx="112" fill="url(#gradTile)"/>
   <rect x="1" y="1" width="510" height="510" rx="111" fill="none" stroke="#F8FAFC" stroke-opacity="0.10" stroke-width="2"/>
   <path fill="none" stroke="#F8FAFC" stroke-width="54" stroke-linejoin="round" d="M 150 126 H 204 A 130 130 0 0 1 204 386 H 150 Z"/>
   <circle cx="258" cy="256" r="34" fill="#38BDF8"/>
