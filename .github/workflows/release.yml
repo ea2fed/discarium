@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   publicar:
     name: Verificar, empaquetar y publicar
@@ -16,8 +20,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Descargar el código
+      - name: Descargar el código (commit etiquetado)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Dependencias del sistema
         run: |
@@ -34,6 +40,44 @@ jobs:
           rustup default 1.101.0
           rustc --version
 
+      - name: Comprobar etiqueta, versión y notas
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#v}"
+          if [ "$tag" != "v$version" ]; then
+            echo "::error::La referencia $tag no empieza por v seguido de una versión"
+            exit 1
+          fi
+          cargo_version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if [ "$version" != "$cargo_version" ]; then
+            echo "::error::La etiqueta $tag no coincide con la versión de Cargo.toml ($cargo_version)"
+            exit 1
+          fi
+          if ! grep -Eq '^name = "discarium"$' Cargo.lock; then
+            echo "::error::Cargo.lock no contiene el paquete discarium"
+            exit 1
+          fi
+          head=$(git rev-parse HEAD)
+          tag_commit=$(git rev-parse "$tag^{commit}")
+          if [ "$head" != "$tag_commit" ]; then
+            echo "::error::HEAD no coincide con el commit de la etiqueta $tag"
+            exit 1
+          fi
+          if [ "$(git describe --tags --exact-match "$head")" != "$tag" ]; then
+            echo "::error::El commit que se va a compilar no está etiquetado exactamente con $tag"
+            exit 1
+          fi
+          notas="docs/NOTAS_PUBLICACION_${version}.md"
+          if [ ! -f "$notas" ]; then
+            echo "::error::Faltan las notas de publicación en español: $notas"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "NOTAS=$notas" >> "$GITHUB_ENV"
+          echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+          echo "Compilando $head con etiqueta $tag (versión $version)"
+
       - name: Formato
         run: cargo fmt --all -- --check
 
@@ -48,28 +92,48 @@ jobs:
 
       - name: Construir y verificar el paquete
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          VERSION="$version" packaging/build-package.sh dist
-          tar -tzf "dist/discarium-${version}-linux-x86_64.tar.gz" >/dev/null
-          (cd dist && sha256sum -c "discarium-${version}-linux-x86_64.tar.gz.sha256")
+          set -euo pipefail
+          VERSION="$VERSION" packaging/build-package.sh dist
+          tarball="dist/discarium-${VERSION}-linux-x86_64.tar.gz"
+          suma="${tarball}.sha256"
+          lista=$(mktemp)
+          tar -tzf "$tarball" > "$lista"
+          if grep -Eq '(^/|(^|/)\.\.(/|$))' "$lista"; then
+            echo "::error::El paquete contiene rutas no permitidas"
+            exit 1
+          fi
+          rm -f "$lista"
+          (cd dist && sha256sum -c "discarium-${VERSION}-linux-x86_64.tar.gz.sha256")
+          tmp=$(mktemp -d)
+          tar -xzf "$tarball" -C "$tmp"
+          (cd "$tmp/discarium-${VERSION}-linux-x86_64" && sha256sum -c SHA256SUMS)
+          cli="$tmp/discarium-${VERSION}-linux-x86_64/discarium-cli"
+          "$cli" --help | grep -F "Discarium CLI ${VERSION}"
+          "$cli" fixture --out "$tmp/prueba.bin" --sectors 300 --label "PRUEBA CI" >/dev/null
+          "$cli" probe --simulate-image "$tmp/prueba.bin" | grep -F "Soportado       : sí"
+          if "$cli" fixture --out "$tmp/prueba.bin" --sectors 300 --label "PRUEBA CI" >/dev/null 2>&1; then
+            echo "::error::fixture ha sobrescrito una imagen existente"
+            exit 1
+          fi
+          rm -rf "$tmp"
 
       - name: Publicar la versión de GitHub
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          tag="${GITHUB_REF_NAME}"
+          set -euo pipefail
+          version="$VERSION"
+          tag="$GITHUB_REF_NAME"
           tarball="dist/discarium-${version}-linux-x86_64.tar.gz"
           suma="${tarball}.sha256"
-          titulo="Discarium ${version}"
-          if [ "${version}" = "0.1.0" ]; then
-            titulo="Discarium 0.1.0 — Primera versión pública"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Ya existe una Release para $tag; no se sobrescribe"
+            exit 1
           fi
-          notas="docs/NOTAS_PUBLICACION_${version}.md"
-          if [ -f "$notas" ]; then
-            gh release create "$tag" "$tarball" "$suma" \
-              --title "$titulo" --notes-file "$notas" --verify-tag
-          else
-            gh release create "$tag" "$tarball" "$suma" \
-              --title "$titulo" --generate-notes --verify-tag
+          titulo=$(sed -n '1s/^# //p' "$NOTAS")
+          if [ -z "$titulo" ]; then
+            titulo="Discarium ${version}"
           fi
+          gh release create "$tag" "$tarball" "$suma" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$titulo" --notes-file "$NOTAS" --verify-tag
